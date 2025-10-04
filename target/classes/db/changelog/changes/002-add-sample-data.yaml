@@ -1,0 +1,114 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-1
+      author: your-name
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: name
+                  value: Admin User
+              - column:
+                  name: email
+                  value: admin@bank.com
+              - column:
+                  name: password
+                  value: $2a$10$encryptedPasswordHere
+
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: name
+                  value: John Doe
+              - column:
+                  name: email
+                  value: john@example.com
+              - column:
+                  name: password
+                  value: $2a$10$encryptedPasswordHere
+
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: 1
+
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: 2
+
+        - insert:
+            tableName: users_roles
+            columns:
+              - column:
+                  name: user_id
+                  value: 1
+              - column:
+                  name: role_id
+                  value: 1
+
+        - insert:
+            tableName: users_roles
+            columns:
+              - column:
+                  name: user_id
+                  value: 2
+              - column:
+                  name: role_id
+                  value: 2
+
+        - insert:
+            tableName: cards
+            columns:
+              - column:
+                  name: card_number
+                  value: '4111111111111111'
+              - column:
+                  name: last_four_digits
+                  value: '1111'
+              - column:
+                  name: card_holder_name
+                  value: 'John Doe'
+              - column:
+                  name: expiry_date
+                  value: '2025-12-31'
+              - column:
+                  name: status
+                  value: 1
+              - column:
+                  name: balance
+                  value: 1000.00
+              - column:
+                  name: user_id
+                  value: 2
+
+        - insert:
+            tableName: cards
+            columns:
+              - column:
+                  name: card_number
+                  value: '4222222222222222'
+              - column:
+                  name: last_four_digits
+                  value: '2222'
+              - column:
+                  name: card_holder_name
+                  value: 'John Doe'
+              - column:
+                  name: expiry_date
+                  value: '2026-10-31'
+              - column:
+                  name: status
+                  value: 1
+              - column:
+                  name: balance
+                  value: 500.00
+              - column:
+                  name: user_id
+                  value: 2
