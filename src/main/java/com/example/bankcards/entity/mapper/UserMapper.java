@@ -9,7 +9,8 @@ public class UserMapper {
     public static User toModelFromNew(NewUserRequest newUserRequest) {
         return new User(
                 newUserRequest.getEmail(),
-                newUserRequest.getName()
+                newUserRequest.getName(),
+                newUserRequest.getPassword()
         );
     }
 

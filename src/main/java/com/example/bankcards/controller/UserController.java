@@ -7,7 +7,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,7 +28,7 @@ public class UserController {
         this.cardService = cardService;
     }
 
-    @GetMapping("/cards/{cardId}")
+    @GetMapping("/cards/{userId}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get user's cards", description = "Retrieve paginated list of cards belonging to a specific user")
     @ApiResponses(value = {
@@ -51,7 +50,7 @@ public class UserController {
             @ApiResponse(responseCode = "403", description = "Access denied - can only check own cards"),
             @ApiResponse(responseCode = "404", description = "Card not found")
     })
-    public BigDecimal getBalanceByCardNumber(String cardNumber) {
+    public BigDecimal getBalanceByCardNumber(@PathVariable(name = "cardNumber")String cardNumber) {
         return cardService.getBalanceByCardNumber(cardNumber);
     }
 

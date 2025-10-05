@@ -1,4 +1,4 @@
-package com.example.bankcards.service;
+package com.example.bankcards.util;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.encrypt.Encryptors;

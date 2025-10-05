@@ -2,12 +2,13 @@ package com.example.bankcards.dto.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public class UpdateUserRequest {
     @Schema(description = "User ID to update", example = "1", required = true)
-    @NotBlank(message = "Id must not be blank")
+    @NotNull(message = "Id must not be blank")
     private Long id;
 
     @Schema(description = "Updated user name", example = "Ivan Sidorov", required = true, minLength = 2, maxLength = 250)

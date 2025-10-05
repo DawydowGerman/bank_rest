@@ -2,6 +2,7 @@ package com.example.bankcards.service;
 
 import com.example.bankcards.entity.enums.Status;
 import com.example.bankcards.exception.DuplicateEntityException;
+import com.example.bankcards.util.CardEncryptionService;
 import jakarta.transaction.Transactional;
 import com.example.bankcards.dto.card.CardDto;
 import com.example.bankcards.dto.card.NewCardRequest;

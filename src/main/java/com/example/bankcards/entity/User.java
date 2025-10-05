@@ -33,9 +33,10 @@ public class User {
     public User() {
     }
 
-    public User(String email, String name) {
+    public User(String email, String name, String password) {
         this.email = email;
         this.name = name;
+        this.password = password;
     }
 
     public User(Long id, String email, String name) {

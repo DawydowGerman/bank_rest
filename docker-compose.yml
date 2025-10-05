@@ -1,9 +1,39 @@
-# 
-# docker-compose.yml — определяет сервисы для разработки и тестирования.
+version: '3.8'
 
-Что нужно сделать:
-  - Настроить сервисы для:
-      - PostgreSQL (или MySQL) с начальной базой.
-      - Приложения Spring Boot (если нужно).
-  - Открыть нужные порты (например, 5432, 8080).
-  - Настроить volume для хранения данных БД.
+services:
+  postgres:
+    image: postgres:15
+    container_name: bank-postgres
+    environment:
+      POSTGRES_DB: bank_rest
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 151200postgre
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - bank-network
+
+  bank-app:
+    build: .
+    container_name: bank-app
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bank_rest
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 151200postgre
+    ports:
+      - "9090:9090"
+    depends_on:
+      - postgres
+    networks:
+      - bank-network
+    restart: on-failure
+
+volumes:
+  postgres_data:
+
+networks:
+  bank-network:
+    driver: bridge

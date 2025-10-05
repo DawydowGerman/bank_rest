@@ -2,7 +2,6 @@ package com.example.bankcards.entity;
 
 import com.example.bankcards.entity.enums.RoleName;
 import jakarta.persistence.*;
-
 import java.util.HashSet;
 import java.util.Set;
 

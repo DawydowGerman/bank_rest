@@ -41,3 +41,11 @@ springdoc:
 app:
   encryption:
     key: mySuperSecretKey1234567890123456
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://postgres:5432/bank_rest

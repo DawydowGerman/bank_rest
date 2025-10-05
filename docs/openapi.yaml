@@ -1,1 +1,731 @@
-# Здесь будет OpenAPI описание всех доступных эндпоинтов и моделей данных.
+openapi: 3.0.3
+info:
+  title: Bank Management API
+  description: Comprehensive banking system with user management, card operations, and authentication
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@bankapi.com
+
+servers:
+  - url: http://localhost:8080
+    description: Development server
+  - url: https://api.bank.com/v1
+    description: Production server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT authentication token
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        roles:
+          type: array
+          items:
+            type: string
+          description: List of user roles
+          example: ["ROLE_USER", "ROLE_ADMIN"]
+        email:
+          type: string
+          description: User email address
+          example: "ivan.petrov@example.com"
+        name:
+          type: string
+          description: User's full name
+          example: "Ivan Petrov"
+        type:
+          type: string
+          description: Token type
+          example: "Bearer"
+          default: "Bearer"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          description: User email for login
+          example: "ivan_petrov@example.com"
+        password:
+          type: string
+          description: User password
+          example: "password123"
+
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          description: User's full name
+          minLength: 2
+          maxLength: 250
+          example: "Ivan Petrov"
+        email:
+          type: string
+          format: email
+          description: User email address
+          example: "ivan.petrov@example.com"
+        password:
+          type: string
+          description: User password
+          minLength: 6
+          example: "securePassword123"
+
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique user identifier
+          example: 1
+        name:
+          type: string
+          description: User's full name
+          example: "Ivan Petrov"
+        email:
+          type: string
+          description: User email address
+          example: "ivan.petrov@example.com"
+
+    CardDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique card identifier
+          example: 123
+        maskedCardNumber:
+          type: string
+          description: Masked card number for security
+          example: "************ 3456"
+        cardHolderName:
+          type: string
+          description: Name of card holder
+          example: "IVAN PETROV"
+        expiryDate:
+          type: string
+          format: date
+          description: Card expiry date
+          example: "2025-12-31"
+        status:
+          type: string
+          enum: [ACTIVATED, BLOCKED, EXPIRED, BLOCK_REQUESTED]
+          description: Current card status
+          example: "ACTIVATED"
+        balance:
+          type: number
+          format: double
+          description: Current card balance
+          example: 1500.75
+        userId:
+          type: integer
+          format: int64
+          description: ID of user who owns the card
+          example: 1
+
+    NewCardRequest:
+      type: object
+      required:
+        - cardNumber
+        - cardHolderName
+        - expiryDate
+        - status
+        - balance
+        - userId
+      properties:
+        cardNumber:
+          type: string
+          description: 16-digit card number
+          minLength: 19
+          maxLength: 19
+          example: "1234567890123456"
+        cardHolderName:
+          type: string
+          description: Name of card holder
+          minLength: 2
+          maxLength: 255
+          example: "IVAN PETROV"
+        expiryDate:
+          type: string
+          format: date
+          description: Card expiry date
+          example: "2025-12-31"
+        status:
+          type: string
+          enum: [ACTIVATED, BLOCKED, EXPIRED, BLOCK_REQUESTED]
+          description: Initial card status
+          example: "ACTIVATED"
+        balance:
+          type: number
+          format: double
+          description: Initial card balance
+          minimum: 0.00
+          example: 1000.00
+        userId:
+          type: integer
+          format: int64
+          description: ID of user who owns the card
+          example: 1
+
+    NewUserRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          description: User's full name
+          minLength: 2
+          maxLength: 250
+          example: "Ivan Petrov"
+        email:
+          type: string
+          format: email
+          description: User email address
+          minLength: 6
+          maxLength: 254
+          example: "ivan.petrov@example.com"
+        password:
+          type: string
+          description: User password
+          minLength: 8
+          maxLength: 128
+          example: "SecurePassword123!"
+
+    UpdateUserRequest:
+      type: object
+      required:
+        - id
+        - name
+        - email
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: User ID to update
+          example: 1
+        name:
+          type: string
+          description: Updated user name
+          minLength: 2
+          maxLength: 250
+          example: "Ivan Sidorov"
+        email:
+          type: string
+          format: email
+          description: Updated email address
+          minLength: 6
+          maxLength: 254
+          example: "ivan.sidorov@example.com"
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user and return JWT token
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "Invalid credentials"
+
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: User registration
+      description: Register a new user account with USER role
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "User registered successfully"
+        '400':
+          description: Email already exists or invalid data
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "Email already exists"
+
+  /api/auth/register-admin:
+    post:
+      tags:
+        - Authentication
+      summary: Register admin
+      description: Register a new admin account (Admin only)
+      operationId: registerAdmin
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Admin registered successfully
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "Admin user registered successfully"
+        '400':
+          description: Email already exists or invalid data
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "Email already exists"
+        '403':
+          description: Admin access required
+
+  /admin/users:
+    post:
+      tags:
+        - Admin Management
+      summary: Create new user
+      description: Create a new user account (Admin only)
+      operationId: saveUser
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewUserRequest'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '400':
+          description: Invalid input data
+        '403':
+          description: Admin access required
+
+    get:
+      tags:
+        - Admin Management
+      summary: Get all users
+      description: Retrieve list of all registered users (Admin only)
+      operationId: getAllUsers
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfully retrieved users list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserDto'
+
+    patch:
+      tags:
+        - Admin Management
+      summary: Update user
+      description: Update user information (Admin only)
+      operationId: updateUser
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '400':
+          description: Invalid input data
+        '404':
+          description: User not found
+
+  /admin/users/{userId}:
+    get:
+      tags:
+        - Admin Management
+      summary: Get user by ID
+      description: Retrieve specific user details by user ID (Admin only)
+      operationId: getUserById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: User ID
+      responses:
+        '200':
+          description: Successfully retrieved user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '404':
+          description: User not found
+
+    delete:
+      tags:
+        - Admin Management
+      summary: Delete user
+      description: Permanently delete a user account (Admin only)
+      operationId: removeUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: User ID to delete
+      responses:
+        '204':
+          description: User deleted successfully
+        '404':
+          description: User not found
+
+  /admin/cards:
+    post:
+      tags:
+        - Admin Management
+      summary: Create new card
+      description: Create a new bank card for a user (Admin only)
+      operationId: saveCard
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCardRequest'
+      responses:
+        '201':
+          description: Card created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
+        '400':
+          description: Invalid input data
+        '403':
+          description: Admin access required
+
+    get:
+      tags:
+        - Admin Management
+      summary: Get all cards
+      description: Retrieve list of all bank cards (Admin only)
+      operationId: getAllCards
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfully retrieved cards list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardDto'
+
+  /admin/cards/{cardId}:
+    delete:
+      tags:
+        - Admin Management
+      summary: Delete card
+      description: Permanently delete a bank card (Admin only)
+      operationId: removeCard
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Card ID to delete
+      responses:
+        '204':
+          description: Card deleted successfully
+        '404':
+          description: Card not found
+
+  /admin/cards/block/{cardId}:
+    patch:
+      tags:
+        - Admin Management
+      summary: Block card
+      description: Admin block of a bank card (Admin only)
+      operationId: blockCard
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Card ID to block
+      responses:
+        '200':
+          description: Card blocked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
+        '404':
+          description: Card not found
+
+  /admin/cards/activate/{cardId}:
+    patch:
+      tags:
+        - Admin Management
+      summary: Activate card
+      description: Admin activation of a blocked card (Admin only)
+      operationId: activateCard
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Card ID to activate
+      responses:
+        '200':
+          description: Card activated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
+        '404':
+          description: Card not found
+
+  /user/cards/{userId}:
+    get:
+      tags:
+        - User Operations
+      summary: Get user's cards
+      description: Retrieve paginated list of cards belonging to a specific user
+      operationId: getAllCardsByUserId
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: User ID
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: Pagination offset
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: Pagination size
+      responses:
+        '200':
+          description: Successfully retrieved user's cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardDto'
+        '403':
+          description: Access denied - can only view own cards
+        '404':
+          description: User not found
+
+  /user/cards/balance/{cardNumber}:
+    get:
+      tags:
+        - User Operations
+      summary: Get card balance
+      description: Check balance of a specific card by card number
+      operationId: getBalanceByCardNumber
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cardNumber
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Card number
+      responses:
+        '200':
+          description: Successfully retrieved balance
+          content:
+            application/json:
+              schema:
+                type: number
+                format: double
+                example: 1500.75
+        '403':
+          description: Access denied - can only check own cards
+        '404':
+          description: Card not found
+
+  /user/cards/block/{cardNumber}:
+    patch:
+      tags:
+        - User Operations
+      summary: Request card block
+      description: User requests to block their own card
+      operationId: requestToBlockCard
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cardNumber
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Card number to block
+      responses:
+        '200':
+          description: Block request submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
+        '403':
+          description: Access denied - can only block own cards
+        '404':
+          description: Card not found
+
+  /user/cards/transfer/{fromCardId}/{toCardId}:
+    patch:
+      tags:
+        - User Operations
+      summary: Transfer money
+      description: Transfer money between user's own cards
+      operationId: transferMoney
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: fromCardId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Source card ID for transfer
+        - name: toCardId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Destination card ID for transfer
+        - name: amount
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+            minimum: 0.01
+          description: Transfer amount
+      responses:
+        '200':
+          description: Transfer completed successfully
+          content:
+            application/json:
+              schema:
+                type: boolean
+                example: true
+        '400':
+          description: Invalid transfer - insufficient funds or same card
+        '403':
+          description: Access denied - can only transfer between own cards
+        '404':
+          description: One or both cards not found
+
+tags:
+  - name: Authentication
+    description: User authentication and registration endpoints
+  - name: Admin Management
+    description: Administrator operations for managing users and cards
+  - name: User Operations
+    description: User operations for managing own cards and transfers

@@ -2,6 +2,7 @@ package com.example.bankcards.dto.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -17,6 +18,15 @@ public class NewUserRequest {
     @Size(min = 6, max = 254, message = "Email must be between 6 and 254 characters")
     private String email;
 
+    @Schema(description = "User password", example = "SecurePassword123!", required = true, minLength = 8, maxLength = 128)
+    @NotBlank(message = "Password must not be blank")
+    @Size(min = 8, max = 128, message = "Password must be between 8 and 128 characters")
+    @Pattern(
+            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&].*$",
+            message = "Password must contain at least one uppercase letter, one lowercase letter, one number and one special character"
+    )
+    private String password;
+
     public NewUserRequest() {
     }
 
@@ -24,7 +34,6 @@ public class NewUserRequest {
         this.name = name;
         this.email = email;
     }
-
 
     public String getName() {
         return name;
@@ -40,5 +49,13 @@ public class NewUserRequest {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }
